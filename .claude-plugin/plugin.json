@@ -1,0 +1,10 @@
+{
+  "name": "just-the-change",
+  "description": "Keep code changes focused. Separate one-time checks from tests that protect lasting behavior.",
+  "version": "0.2.0",
+  "license": "MIT",
+  "author": {
+    "name": "just-the-change contributors"
+  },
+  "skills": "./skills/"
+}
