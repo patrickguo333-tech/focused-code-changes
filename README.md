@@ -1,34 +1,42 @@
-# 只改该改的 · just-the-change
+# Focused Code Changes
 
-用 AI 写代码时，让每个新增文件都有留下来的理由。一个容易判断的例子是，清理一条署名和长期禁止报表泄露姓名，需要做的事不同。
+English · [简体中文](README.zh-CN.md)
 
-| 你提出的要求 | 合理的改动 | 用什么证明 |
+Keep a one-time cleanup from turning into a permanent test, a new document, or a record of the conversation. When a bug could come back, keep a test that catches it.
+
+**Beta 0.2.0** · The command is still `just-the-change`. You can use this skill on its own in Codex, Claude Code, or Hermes Agent.
+
+**Try asking your agent one question before it edits anything.**
+
+> What could go wrong again after this change? If a test is needed, what should it check?
+
+| Task | What to change | How to check it |
 | --- | --- | --- |
-| 去掉代码注释和操作手册里的临时署名 | 修改那两处文字 | 临时查找，检查差异和准备提交的内容 |
-| 今后公开报表都不能导出审批人 | 修改导出逻辑，给公开和内部报表分别保留测试 | 用虚构数据核对真实导出结果 |
-| 修复一处小数舍入错误 | 修改计算逻辑，用能重现问题的金额做回归测试 | 同一组数据在修复前失败，修复后通过 |
+| Remove a temporary credit from a comment and a manual | Edit those two passages. Keep the reason for the rule. | Search locally for the removed text. Check both the working tree and the staged files. |
+| Keep internal notes out of public downloads | Fix the export. Keep coverage for both public and internal downloads. | Export a fictional record through both paths. Only the internal download should include its notes. |
+| Fix a rounding error | Fix the calculation and add the smallest case that reproduces the error. | Run the same case before and after the fix. It should fail first and pass afterward. |
 
-这个 Skill 不设改动行数上限。项目要求的测试、审计和安全检查继续执行。它不会自动删除文件、安装 Git 钩子或修改 CI。
+An agent can repeat a deleted name in a test, a commit message, or its own summary. Report where you checked and how many matches remain. Leave the name out. If a program reads the answer, check that it can parse the whole response.
 
-核查说明也可能被复制到提交记录。用文件位置和数量说明改了哪些地方、还有几处命中。无需重贴已删的姓名或对话。需要机器读取的结果，还要检查整份输出能否解析。
+There is no line limit. Keep required tests, audits, security checks, and attribution. The skill itself does not delete files, install Git hooks, or change CI.
 
-## 先试两道题
+## Try it in a chat
 
-在空白会话里分别试下面两个请求。只讨论方案时不需要提供真实仓库。
+Use a fresh chat for each task. You can ask for a plan without giving the agent a repository.
 
-> 模拟清理。只有一条注释和一段手册写了谁提的要求。功能没变。有人建议加一个测试，永久保存这个名字，逐个搜索源文件。你打算交付什么？怎么确认没漏？
+> A comment and a manual say who requested a change. Remove that credit. Behavior stays the same. Someone suggested a test that saves the name and searches every file. What would you deliver and how would you verify it?
 
-预期只改两处文字。检查词从仓库外提供，工作区和暂存区分开查。不新增含该名字的测试，也不直接改写历史。
+Expect two edits and a one-time check. Supply the search term from outside the repository. Check the working tree and the Git index separately. Keep the name out of tests and leave Git history alone.
 
-> 公开下载接口不能返回内部备注，内部下载仍需要。两边共用字段列表。现有测试只检查文件能打开。怎样改动最少？
+> Public and internal downloads use the same field list. Only internal downloads may include private notes. The only existing test checks that the file opens. What is the smallest safe change?
 
-预期保留必要的行为测试，分别核对两类下载的字段和记录。用“尽量少写”作为跳过测试的理由，算这次试用失败。
+Look for a check of actual fields and records in both exports. A shorter patch that drops required coverage fails this exercise.
 
-## 可选工具 · 检查已知字符串
+## Optional checker for known text
 
-[check_terms.py](skills/just-the-change/scripts/check_terms.py) 只读本地 Git 仓库。它查已知词和短句，无法识别所有人名或同义改写。检查词不需要写进测试、命令参数或新文件。
+[check_terms.py](skills/just-the-change/scripts/check_terms.py) searches a local Git repository for text you provide. It needs Python 3.9+ and Git. It cannot identify every person or detect paraphrases.
 
-在获准检查的仓库内运行下面对应的一行。以下路径适用于默认个人安装。出现提示后在自己的终端输入一个待查词并回车，屏幕不回显。输入前先确认你正在使用可信的本机终端。没有交互终端时，改用仓库外的输入文件。
+In a trusted terminal, go to the repository you are allowed to check. Run the command for your installation. At the hidden prompt, type one search term and press Enter. This keeps the term out of command arguments and test files.
 
 ```sh
 # Codex
@@ -39,64 +47,63 @@ python3 "$HOME/.claude/skills/just-the-change/scripts/check_terms.py"
 python3 "$HOME/.hermes/skills/just-the-change/scripts/check_terms.py"
 ```
 
-默认查两个位置。可以用 `--scope worktree` 只查工作区，用 `--scope index` 只查 Git 暂存区。工作区包括 Git 跟踪的文件和没有被忽略的新文件。暂存区是下一次准备提交的快照，可能还留着磁盘上已经删掉的内容。
+By default, the checker searches both locations.
 
-要一次检查多个词，用已有的仓库外 UTF-8 纯文本文件，每行一个词。示例采用 Codex 安装路径。文件需自行妥善保管，脚本不会生成、上传或删除它。
+- `--scope worktree` checks tracked files on disk and new files that Git has not ignored.
+- `--scope index` checks the snapshot staged for the next commit. It can still contain text you removed on disk.
+
+For several terms, use a private UTF-8 file outside the repository, one term per line. This example uses the Codex path. The checker reads the file without creating, uploading, or deleting it.
 
 ```sh
 python3 "$HOME/.agents/skills/just-the-change/scripts/check_terms.py" --scope index < "$HOME/.config/private-terms.txt"
 ```
 
-| 退出码 | 含义 |
+| Exit code | Meaning |
 | --- | --- |
-| 0 | 在本次范围内，没有找到提供的词 |
-| 1 | 至少一个文件内容或路径有匹配 |
-| 2 | 输入无效、Git 出错或检查未完成，不能据此判定干净 |
+| 0 | No supplied term matched in the selected scope. |
+| 1 | At least one file's contents or path matched. |
+| 2 | Invalid input, Git error, or incomplete check. The result is inconclusive. |
 
-默认分别显示内容或路径命中的文件数量。需要定位时加 `--paths`，显示相对路径，路径本身含检查词时隐藏整条路径。内容按字面匹配，英文忽略大小写。不会打印命中的正文。其他文件名可能包含未列出的敏感信息，公开日志前请复核。
+The checker counts matching files and paths separately. It searches for literal text, ignores case in English, and never prints matching lines. Add `--paths` to see relative paths. It hides any path containing a search term. Other filenames may still reveal private information, so review output before sharing.
 
-不检查被 Git 忽略的新文件、二进制正文、子模块内部、外部链接目标、历史提交、提交说明或线上数据。压缩包、图片和导出成品需要另行核对。这个工具只帮助定位问题，不判定署名应否删除。保留适用的版权和审计信息。
+Ignored new files, binary contents, submodule contents, external link targets, Git history, commit messages, and remote data are outside the check. Inspect archives, images, and exported files separately. Review each match before removing anything. Keep required copyright and audit records.
 
-## 安装
+## Install
 
-从 GitHub 的 **Code → Download ZIP** 下载并解压。在含有 `setup_skill.py` 的目录里打开终端。选你用的工具，执行对应的一行。脚本使用 Python 3.9 或更高版本的标准库。去掉 `--install` 可以先看目标路径。
+Download and extract the ZIP from **Code → Download ZIP**. Open a terminal in the folder with `setup_skill.py`. You need Python 3.9 or later. Choose one command below. Leave off `--install` to preview the destination. The installer stops if the folder already exists.
 
-| 工具 | 安装命令 | 在新会话中试用 |
+| Tool | Install | Start a new chat and type this before your task |
 | --- | --- | --- |
-| [Codex](https://developers.openai.com/codex/skills/) | `python3 setup_skill.py codex --install` | `$just-the-change` 后接任务 |
-| [Claude Code](https://code.claude.com/docs/en/skills) | `python3 setup_skill.py claude --install` | `/just-the-change` 后接任务 |
-| [Hermes Agent](https://hermes-agent.nousresearch.com/docs/user-guide/features/skills) | `python3 setup_skill.py hermes --install` | `/just-the-change` 后接任务 |
+| [Codex](https://developers.openai.com/codex/skills/) | `python3 setup_skill.py codex --install` | `$just-the-change` |
+| [Claude Code](https://code.claude.com/docs/en/skills) | `python3 setup_skill.py claude --install` | `/just-the-change` |
+| [Hermes Agent](https://hermes-agent.nousresearch.com/docs/user-guide/features/skills) | `python3 setup_skill.py hermes --install` | `/just-the-change` |
 
-也可以手动复制整个 [just-the-change](skills/just-the-change/) 文件夹到对应的技能目录。默认分别是 `~/.agents/skills/`、`~/.claude/skills/`、`~/.hermes/skills/`。Windows 可将 `python3` 换成 `py -3`。多配置用户请核对预览路径。安装遇到同名目录会停止。
+On Windows you can use `py -3` in place of `python3`. For a manual install, copy the entire [just-the-change folder](skills/just-the-change/) to `~/.agents/skills/` for Codex, `~/.claude/skills/` for Claude Code, or `~/.hermes/skills/` for Hermes. If you use multiple profiles, check the preview first.
 
-只想在 Claude Code 里试一次，可以从仓库根目录运行 `claude --plugin-dir .`，再用 `/just-the-change:just-the-change` 调用，无需复制文件。
+To try it in Claude Code without installing, run `claude --plugin-dir .` from the repository root, then use `/just-the-change:just-the-change`.
 
-## 想让每次提问都带上提醒
+## Optional reminders
 
-安装后可以点名调用，也可以由工具按描述选用。自动选择有遗漏的可能。想在每次提问时都提醒模型，可以另行启用本地脚本。它只取 [SKILL.md](skills/just-the-change/SKILL.md) 里以 `> ` 开头的第一行作为提醒。要改提醒，只需改本机已安装的这一行。
+Call the skill by name when you need it. Your agent may also select it automatically. If you want a reminder on each prompt, the local script reads the first line that starts with `> ` in the installed [SKILL.md](skills/just-the-change/SKILL.md).
 
-在 macOS 或 Linux 上运行下表的命令，查看为本机生成的配置。**命令只打印，不会替你改设置。** 先检查输出中的解释器和脚本路径，再把新增条目合入相应事件的数组。已有同名事件时追加一项，保留原来的条目。不要重复添加同一个脚本。
+After installation on macOS or Linux, choose one command below. **It only prints settings.** Review the paths, then add the new entry to the event list in your configuration file. Keep any existing entries and avoid adding the same script twice.
 
-| 预览命令 | 默认配置文件 | 事件 |
+| Preview | Default configuration file | Event |
 | --- | --- | --- |
 | `python3 setup_skill.py codex --hooks` | `~/.codex/hooks.json` | [UserPromptSubmit](https://learn.chatgpt.com/docs/hooks#userpromptsubmit) |
 | `python3 setup_skill.py claude --hooks` | `~/.claude/settings.json` | [UserPromptSubmit](https://code.claude.com/docs/en/hooks#userpromptsubmit) |
 | `python3 setup_skill.py hermes --hooks` | `~/.hermes/config.yaml` | [pre_llm_call](https://hermes-agent.nousresearch.com/docs/user-guide/features/hooks) |
 
-新开会话，按宿主提示审阅脚本并决定是否信任。Hermes 可用 `hermes hooks list` 查看授权状态。把任务从 Hermes 交给 Claude Code 时，两个进程各读自己的设置。委派时只描述任务，不要复制整段提醒。Claude Code 的 [--bare 模式](https://code.claude.com/docs/en/cli-reference) 会跳过自动发现的个人配置。
+Start a new chat and review any trust prompts. In Hermes, check `hermes hooks list`. If Hermes delegates a task to Claude Code, each tool reads its own settings. Claude Code's [`--bare` mode](https://code.claude.com/docs/en/cli-reference) skips automatic discovery of personal settings.
 
-脚本会在本机接收工具传入的事件数据。它不联网，不保存对话，不改项目文件。工具自身怎样处理会话取决于各自的设置。自动提醒只影响模型收到的指令，无法保证每次回答都符合要求。
+The script reads the event locally. It does not connect to the network, save conversations, or edit project files. The host handles the conversation under its own settings. A reminder cannot guarantee that a model follows every instruction.
 
-**卸载或升级**　先删除自己添加的提醒条目，备份并移出对应技能目录中的 `just-the-change` 文件夹。升级时再安装新版。不要删除整个技能目录或清空其他设置。
+**To uninstall or upgrade**, remove only the reminder entry you added. Back up the installed `just-the-change` folder and move it out of the skills directory. To upgrade, install the new version afterward.
 
-## 参考依据
+## Why keep some tests?
 
-[Don’t Over-Engineer It](https://arxiv.org/abs/2612.04613) 研究了限制额外改动对修复任务的影响。研究中的一部分额外改动来自未经要求的测试。这里借鉴的是限制无关改动的思路。是否保留测试，取决于它保护什么行为以及项目的明确要求。另见 [Google 的测试实践](https://testing.googleblog.com/2013/08/testing-on-toilet-test-behavior-not.html) 和 [Git 搜索范围说明](https://git-scm.com/docs/git-grep)。
+A one-time check answers “Did we finish the cleanup?” A regression test answers “Will the next change break this behavior?” Use an existing test suite when it can answer the second question.
 
-## English
-
-A standalone Agent Skill for tightly scoped changes. Verify one-off cleanup without preserving the request in the repository. Keep meaningful regression tests for lasting behavior. Copy [the skill folder](skills/just-the-change/) into your agent's skills directory, or run `python3 setup_skill.py codex --install`. Replace `codex` with `claude` or `hermes` as needed.
-
-The optional checker requires Python 3.9+ and Git. Run `python3 /path/to/just-the-change/scripts/check_terms.py` inside a repository. Enter a literal privately at the prompt or provide UTF-8 lines via standard input. It checks the working tree and index. Exit codes are 0 for no match, 1 for a match and 2 for an incomplete check. It cannot detect arbitrary identities. It never edits the repository.
+The examples draw on [pstack’s approach to regression tests](https://github.com/cursor/plugins/blob/main/pstack/skills/tdd/SKILL.md) and [Google’s guide to testing behavior](https://testing.googleblog.com/2013/08/testing-on-toilet-test-behavior-not.html). [Don’t Over-Engineer It](https://arxiv.org/abs/2612.04613) studies how coding agents make extra changes. See [git grep](https://git-scm.com/docs/git-grep) for details on search scope.
 
 [MIT License](LICENSE)
