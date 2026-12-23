@@ -2,9 +2,14 @@
 
 [English](README.md) · 简体中文
 
-删掉注释里的临时署名，结果测试里又出现了同一个名字。怎么避免这种事？
+**“收着点，我只让你改个错字。”**
 
-**Beta 0.3.0** · 一次性清理，查完就结束。修复功能，留下能发现同一问题的测试。两类任务一起出现时，逐项判断。
+在 Claude Code 或 Hermes Agent 中用 `/easy`，在 Codex 中用 `$easy`。
+
+**Beta 0.4.0** · 用中文或英文描述任务都可以。一次性清理，查完就结束。修复功能，留下能发现同一问题的测试。
+
+- `/easy 去掉这两处临时署名，保留原来的业务说明。`
+- `$easy Fix the rounding bug. Keep the regression test.`
 
 改代码前，先让 AI 回答一个问题。
 
@@ -36,17 +41,17 @@
 
 ## 可选工具 · 检查已知字符串
 
-[check_terms.py](skills/focused-code-changes/scripts/check_terms.py) 只读本地 Git 仓库。它查已知词和短句，无法识别所有人名或同义改写。检查词不需要写进测试、命令参数或新文件。
+[check_terms.py](skills/easy/scripts/check_terms.py) 只读本地 Git 仓库。它查已知词和短句，无法识别所有人名或同义改写。检查词不需要写进测试、命令参数或新文件。
 
 在获准检查的仓库内运行下面对应的一行。以下路径适用于默认个人安装。出现提示后在自己的终端输入一个待查词并回车，屏幕不回显。输入前先确认你正在使用可信的本机终端。没有交互终端时，改用仓库外的输入文件。
 
 ```sh
 # Codex
-python3 "$HOME/.agents/skills/focused-code-changes/scripts/check_terms.py"
+python3 "$HOME/.agents/skills/easy/scripts/check_terms.py"
 # Claude Code
-python3 "$HOME/.claude/skills/focused-code-changes/scripts/check_terms.py"
+python3 "$HOME/.claude/skills/easy/scripts/check_terms.py"
 # Hermes Agent
-python3 "$HOME/.hermes/skills/focused-code-changes/scripts/check_terms.py"
+python3 "$HOME/.hermes/skills/easy/scripts/check_terms.py"
 ```
 
 默认查两个位置。可以用 `--scope worktree` 只查工作区，用 `--scope index` 只查 Git 暂存区。工作区包括 Git 跟踪的文件和没有被忽略的新文件。暂存区是下一次准备提交的快照，可能还留着磁盘上已经删掉的内容。
@@ -54,7 +59,7 @@ python3 "$HOME/.hermes/skills/focused-code-changes/scripts/check_terms.py"
 要一次检查多个词，用已有的仓库外 UTF-8 纯文本文件，每行一个词。示例采用 Codex 安装路径。文件需自行妥善保管，脚本不会生成、上传或删除它。
 
 ```sh
-python3 "$HOME/.agents/skills/focused-code-changes/scripts/check_terms.py" --scope index < "$HOME/.config/private-terms.txt"
+python3 "$HOME/.agents/skills/easy/scripts/check_terms.py" --scope index < "$HOME/.config/private-terms.txt"
 ```
 
 | 退出码 | 含义 |
@@ -69,23 +74,23 @@ python3 "$HOME/.agents/skills/focused-code-changes/scripts/check_terms.py" --sco
 
 ## 安装
 
-**从 0.2.0 升级**　新版调用名是 `focused-code-changes`。如果你装过 `just-the-change`，先备份旧目录，移出技能目录。旧版提醒只移除你自己添加的那一项。安装新版后，按需重新生成提醒。安装脚本不会替你停用旧版。
+**升级到 0.4.0**　旧版技能文件夹可能叫 `focused-code-changes` 或 `just-the-change`。先把你安装过的旧版移出技能目录并备份。如果曾添加自动提醒，只移除对应的旧条目。装好新版后按需重新生成提醒。安装脚本不会自动替换旧目录。
 
 从 GitHub 的 **Code → Download ZIP** 下载并解压。在含有 `setup_skill.py` 的目录里打开终端。选你用的工具，执行对应的一行。脚本使用 Python 3.9 或更高版本的标准库。去掉 `--install` 可以先看目标路径。
 
 | 工具 | 安装命令 | 在新会话中试用 |
 | --- | --- | --- |
-| [Codex](https://developers.openai.com/codex/skills/) | `python3 setup_skill.py codex --install` | `$focused-code-changes` 后接任务 |
-| [Claude Code](https://code.claude.com/docs/en/skills) | `python3 setup_skill.py claude --install` | `/focused-code-changes` 后接任务 |
-| [Hermes Agent](https://hermes-agent.nousresearch.com/docs/user-guide/features/skills) | `python3 setup_skill.py hermes --install` | `/focused-code-changes` 后接任务 |
+| [Codex](https://developers.openai.com/codex/skills/) | `python3 setup_skill.py codex --install` | `$easy` 后接任务 |
+| [Claude Code](https://code.claude.com/docs/en/skills) | `python3 setup_skill.py claude --install` | `/easy` 后接任务 |
+| [Hermes Agent](https://hermes-agent.nousresearch.com/docs/user-guide/features/skills) | `python3 setup_skill.py hermes --install` | `/easy` 后接任务 |
 
-也可以手动复制整个 [focused-code-changes](skills/focused-code-changes/) 文件夹到对应的技能目录。默认分别是 `~/.agents/skills/`、`~/.claude/skills/`、`~/.hermes/skills/`。Windows 可将 `python3` 换成 `py -3`。多配置用户请核对预览路径。安装遇到同名目录会停止。
+也可以手动复制整个 [easy](skills/easy/) 文件夹到对应的技能目录。默认分别是 `~/.agents/skills/`、`~/.claude/skills/`、`~/.hermes/skills/`。Windows 可将 `python3` 换成 `py -3`。多配置用户请核对预览路径。安装遇到同名目录会停止。
 
-只想在 Claude Code 里试一次，可以从仓库根目录运行 `claude --plugin-dir .`，再用 `/focused-code-changes:focused-code-changes` 调用，无需复制文件。
+只想在 Claude Code 里试一次，可以从仓库根目录运行 `claude --plugin-dir .`，再用 `/easy:easy` 调用，无需复制文件。
 
 ## 想让每次提问都带上提醒
 
-安装后可以点名调用，也可以由工具按描述选用。自动选择有遗漏的可能。想在每次提问时都提醒模型，可以另行启用本地脚本。它只取 [SKILL.md](skills/focused-code-changes/SKILL.md) 里以 `> ` 开头的第一行作为提醒。要改提醒，只需改本机已安装的这一行。
+安装后可以点名调用，也可以由工具按描述选用。自动选择有遗漏的可能。想在每次提问时都提醒模型，可以另行启用本地脚本。它只取 [SKILL.md](skills/easy/SKILL.md) 里以 `> ` 开头的第一行作为提醒。要改提醒，只需改本机已安装的这一行。
 
 在 macOS 或 Linux 上运行下表的命令，查看为本机生成的配置。**命令只打印，不会替你改设置。** 先检查输出中的解释器和脚本路径，再把新增条目合入相应事件的数组。已有同名事件时追加一项，保留原来的条目。不要重复添加同一个脚本。
 
@@ -99,7 +104,7 @@ python3 "$HOME/.agents/skills/focused-code-changes/scripts/check_terms.py" --sco
 
 脚本会在本机接收工具传入的事件数据。它不联网，不保存对话，不改项目文件。工具自身怎样处理会话取决于各自的设置。自动提醒只影响模型收到的指令，无法保证每次回答都符合要求。
 
-**卸载或升级**　先删除自己添加的提醒条目，备份并移出对应技能目录中的 `focused-code-changes` 文件夹。升级时再安装新版。不要删除整个技能目录或清空其他设置。
+**卸载或升级**　先删除自己添加的提醒条目，备份并移出对应技能目录中的 `easy` 文件夹。升级时再安装新版。不要删除整个技能目录或清空其他设置。
 
 ## 参考资料
 

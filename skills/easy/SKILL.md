@@ -1,11 +1,13 @@
 ---
-name: focused-code-changes
+name: easy
 description: Use when planning, making or reviewing code changes, especially one-time cleanup, traces of a conversation, unnecessary tests or docs, bug fixes and lasting requirements. 只改必要的部分、清理临时署名、判断是否要留测试。
 ---
 
 # Focused Code Changes
 
 > Check one-time cleanup without recording the removed text. For lasting rules and bug fixes, keep tests that catch real failures. Follow project requirements. Report what you checked without quoting what you removed.
+
+Use the same rules for Chinese and English requests. Follow the user’s language for the reply and the project’s conventions for files. If invoked without a task, apply this to the active request. Ask what to change if there is no active request.
 
 ## What must stay true after this task?
 

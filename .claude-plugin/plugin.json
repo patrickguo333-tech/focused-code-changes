@@ -1,7 +1,7 @@
 {
-  "name": "focused-code-changes",
-  "description": "Keep coding tasks in scope. Separate one-time cleanup from tests for lasting behavior.",
-  "version": "0.3.0",
+  "name": "easy",
+  "description": "Keep one-time cleanup out of permanent tests. Preserve tests for lasting behavior. Works with English and Chinese requests.",
+  "version": "0.4.0",
   "license": "MIT",
   "author": {
     "name": "Focused Code Changes contributors"
