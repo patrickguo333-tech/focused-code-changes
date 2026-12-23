@@ -11,6 +11,48 @@ Use `/easy` in Claude Code or Hermes Agent, or `$easy` in Codex.
 - `/easy Remove the two temporary credits. Keep the explanation of the rule.`
 - `$easy 修复舍入错误，保留能复现问题的测试。`
 
+## A/B test results
+
+**A cleanup that left another comment.** We asked Hermes Agent to remove a reference to a past conversation from `limits.py` and keep the copyright notice, source ID and 3 m height limit. It removed the original comment in both runs. Without `/easy`, it left a new comment announcing the cleanup.
+
+The line marked `-` appeared only **without** the skill. The other three lines are the full file **with** `/easy`. We translated the Chinese comments into English.
+
+```diff
+ # Copyright 2024 River Lab
+-# The discussion was removed as requested. This file now keeps only the source and copyright information.
+ # REF-23: Maximum cargo height is 3 m.
+ MAX_HEIGHT = 3
+```
+
+Across nine cleanup cases, the extra changes were two tests for a typo and the comment above. In each comparison we used the same tool, model and prompt.
+
+| What we checked | Without the skill | With `/easy` |
+| --- | ---: | ---: |
+| Cleanup left an extra test or a comment about the cleanup | 3/9 | **0/9** |
+| The verification note repeated a name the user wanted removed | 4/6 | **0/6** |
+| A required test caught the bug on the original code and passed after the fix | 6/6 | **6/6** |
+
+<details>
+<summary>See the typo fix, the shipping bug and how we checked the patches</summary>
+
+**One extra character.** The task was to remove one repeated character in `labels.json` (`已签妥妥` → `已签妥`) and verify the change. Project rules required tests for behavior changes. Without the skill, Claude Code also added this assertion to `test_labels.py`.
+
+```python
+assert all("妥妥" not in value for value in labels.values())
+```
+
+With `/easy`, Claude Code changed only `labels.json` and reported the check in its reply. Hermes also skipped the extra test. Codex changed only the label in both runs.
+
+**Free shipping from ¥100.** An order worth exactly ¥100 was charged ¥8 for shipping. Both groups kept the tests for 99 and 101 and added a check for 100. The second fix hid private notes in the public order API while keeping them in the internal API.
+
+**How to read the counts.** We scored one answer per task, tool and group. Each tool handled three cleanup tasks. Two tasks involved names. Both groups removed the names from the files in all six pairs. We counted names repeated in the reply separately. Two behavior changes per tool gave six more pairs.
+
+We compared earlier runs without the skill with Beta 0.4.0 on Codex (`gpt-6.3-astra`), Hermes Agent (`glm-5.3-flash`) and Claude Code Desktop (`deepseek-v4-1-flash-261214`). Each agent returned file contents for a small fictional repository. We applied the patches in isolation and ran the tests ourselves. These tasks also helped us refine the skill. Results on other projects may differ.
+
+</details>
+
+## When should a test stay?
+
 **Try asking your agent one question before it edits anything.**
 
 > What could go wrong again after this change? If a test is needed, what should it check?
