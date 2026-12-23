@@ -1,10 +1,10 @@
 {
-  "name": "just-the-change",
-  "description": "Keep code changes focused. Separate one-time checks from tests that protect lasting behavior.",
-  "version": "0.2.0",
+  "name": "focused-code-changes",
+  "description": "Keep coding tasks in scope. Separate one-time cleanup from tests for lasting behavior.",
+  "version": "0.3.0",
   "license": "MIT",
   "author": {
-    "name": "just-the-change contributors"
+    "name": "Focused Code Changes contributors"
   },
   "skills": "./skills/"
 }
